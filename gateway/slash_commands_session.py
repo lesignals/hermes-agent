@@ -378,6 +378,9 @@ class GatewaySessionCommandsMixin:
 
         _old_sid = old_entry.session_id if old_entry else None
         from gateway.session_automation import move_route_wakes, route_owner_lock
+        from hermes_cli.wake import cancel_wake
+        if _old_sid:
+            await asyncio.to_thread(cancel_wake, _old_sid)
         async with route_owner_lock(self, _old_sid):
             new_entry = await self.async_session_store.reset_session(session_key)
             await move_route_wakes(self, session_key, _old_sid)  # main #114456: a parked wake survives /new
